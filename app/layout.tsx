@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="ru"><body>
-    <DataProvider><SessionProvider><Header /><main className="container" id="main">{children}</main></SessionProvider></DataProvider>
+    <a className="skip-link" href="#main">Перейти к содержимому</a>
+    <DataProvider><SessionProvider><Header /><main className="container" id="main" tabIndex={-1}>{children}</main></SessionProvider></DataProvider>
     <footer className="footer">
     <div className="container"><strong>Ключи</strong><span>Посуточная аренда жилья</span></div>
   </footer></body></html>;

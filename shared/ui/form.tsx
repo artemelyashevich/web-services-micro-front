@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, InputHTMLAttributes, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field as FormField, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -33,7 +33,11 @@ export function Form({ onSubmit, label, secondary, children, className, disabled
 }) {
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
   const [feedback, setFeedback] = useState<{ text: string; success: boolean }>();
+  useEffect(() => {
+    if (feedback && !feedback.success) feedbackRef.current?.focus();
+  }, [feedback]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || disabled) return;
@@ -53,11 +57,12 @@ export function Form({ onSubmit, label, secondary, children, className, disabled
   }
   return <form onSubmit={submit} className={className} aria-busy={busy}>
     <FieldGroup>
-      {children}
+      <fieldset disabled={busy || disabled} className="form-fields">{children}</fieldset>
       <Button type="submit" variant={secondary ? 'outline' : 'default'} disabled={busy || disabled}>
-        {busy && <span className="button-spinner" aria-hidden="true" />}{label}
+        {busy && <span className="button-spinner" aria-hidden="true" />}{busy ? 'Выполняется…' : label}
       </Button>
-      {feedback && <p className={feedback.success ? 'form-message success' : 'form-message'} role="status">{feedback.text}</p>}
+      {feedback && <p ref={feedbackRef} tabIndex={-1} className={feedback.success ? 'form-message success' : 'form-message'}
+        role={feedback.success ? 'status' : 'alert'}>{feedback.text}</p>}
     </FieldGroup>
   </form>;
 }

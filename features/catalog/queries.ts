@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Property, PropertyPage } from '@/lib/api';
 import { propertyPath } from '@/shared/lib/routes';
@@ -30,5 +30,6 @@ export function useCatalog(query: string, page: number) {
   return useQuery({
     queryKey: [...propertyKeys.lists, filters],
     queryFn: ({ signal }) => api<PropertyPage>('/properties?' + filters, { signal }),
+    placeholderData: keepPreviousData,
   });
 }

@@ -1,7 +1,7 @@
+import { Suspense } from 'react';
 import { Catalog } from '@/features/catalog/catalog';
-import { parsePage, searchParamsToQuery } from '@/shared/lib/pagination';
+import { Loading } from '@/shared/ui';
 
-export default async function CatalogPage({ searchParams }: PageProps<'/'>) {
-  const query = searchParamsToQuery(await searchParams);
-  return <Catalog key={query.toString()} page={parsePage(query.get('page'))} query={query.toString()} />;
+export default function CatalogPage() {
+  return <Suspense fallback={<Loading />}><Catalog /></Suspense>;
 }

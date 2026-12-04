@@ -6,22 +6,12 @@ import { propertyPath } from '@/shared/lib/routes';
 
 const ownedKey = (ownerId: string) => ['private', ownerId, 'listings'] as const;
 
-export function useListings(ownerId: string) {
+export const listingsPageSize = 12;
+
+export function useListings(ownerId: string, token: string, page: number) {
   return useQuery({
-    queryKey: ownedKey(ownerId),
-    queryFn: async ({ signal }) => {
-      const owned = new Map<string, Property>();
-      let page = 0;
-      let totalPages: number;
-      do {
-        const result = await api<PropertyPage>(`/properties?page=${page++}&size=100`, { signal });
-        for (const property of result.items) {
-          if (property.ownerId === ownerId) owned.set(property.id, property);
-        }
-        totalPages = result.totalPages;
-      } while (page < totalPages);
-      return [...owned.values()];
-    },
+    queryKey: [...ownedKey(ownerId), page],
+    queryFn: ({ signal }) => api<PropertyPage>(`/properties/mine?page=${page}&size=${listingsPageSize}`, { token, signal }),
   });
 }
 
@@ -46,7 +36,6 @@ export function useHideListing(ownerId: string, token: string) {
     onSuccess: async (_, id) => {
       const key = ownedKey(ownerId);
       await client.cancelQueries({ queryKey: key });
-      client.setQueryData<Property[]>(key, (items) => items?.filter((item) => item.id !== id));
       await Promise.all([
         client.invalidateQueries({ queryKey: propertyKeys.detail(id) }),
         client.invalidateQueries({ queryKey: propertyKeys.lists }),

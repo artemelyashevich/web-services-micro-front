@@ -20,6 +20,7 @@ export function Rentals({ page }: { page: number }) {
     <Heading title="Мои аренды" description={profile.role === 'LANDLORD'
       ? 'Бронирования ваших объектов и ваши поездки.' : 'Ваши бронирования и статус оплаты.'} />
     {!data && error ? <LoadError error={errorMessage(error)} retry={refetch} /> : !data ? <Loading /> : <>
+      {error && <p className="form-message" role="alert">{errorMessage(error)}</p>}
       {data.length ? <div className="rows">
         {data.map((rental) => <RentalRow key={rental.id} rental={rental} property={properties.get(rental.propertyId)} />)}
       </div> : <Empty title="Здесь пока нет броней" description={page
@@ -99,5 +100,6 @@ function RentalPayment({ rental, refresh, refreshError }: {
         if (window.confirm('Отменить это бронирование?')) await action.mutateAsync('cancel');
       }} />
     </div>}
+    {reserved && tenant && rental.startDate < today() && <p className="field-hint">Дата заезда уже прошла по UTC. Оплата этой брони недоступна.</p>}
   </section>;
 }

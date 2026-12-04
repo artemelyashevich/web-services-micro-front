@@ -44,6 +44,7 @@ function BookingPanel({ property }: { property: Property }) {
         {owned ? <Link className="button secondary" href={'/listings/' + encodeURIComponent(id)}>Редактировать</Link> :
           !profile ? <Link className="button" href={loginPath(propertyPath(id))}>Войти для бронирования</Link> :
           <Form label="Забронировать" onSubmit={async ({ startDate, endDate }) => {
+            if (startDate < today()) throw new Error('Дата заезда уже прошла. Выберите другую дату.');
             if (!(stay >= 1 && stay <= 365)) throw new Error('Выберите период от 1 до 365 ночей.');
             try {
               const rental = await booking.mutateAsync({ startDate, endDate, propertyId: id });
@@ -57,6 +58,7 @@ function BookingPanel({ property }: { property: Property }) {
               <Field label="Заезд" name="startDate" type="date" min={today()} required value={start} onChange={(event) => setStart(event.target.value)} />
               <Field label="Выезд" name="endDate" type="date" min={start || today()} required value={end} onChange={(event) => setEnd(event.target.value)} />
             </div>
+            <p className="field-hint">От 1 до 365 ночей. Даты и доступность проверяются по UTC. Оплата — после бронирования.</p>
             {stay > 0 && stay <= 365 && <div className="calculation" aria-live="polite">
               <span>{money(property.dailyPriceCents)} × {stay} {wordForm(stay, ['ночь', 'ночи', 'ночей'])}</span>
               <strong>{money(property.dailyPriceCents * stay)}</strong>

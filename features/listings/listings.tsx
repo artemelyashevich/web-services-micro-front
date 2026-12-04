@@ -7,16 +7,21 @@ import type { Property } from '@/lib/api';
 import { useProperty } from '@/features/catalog/queries';
 import { errorMessage } from '@/shared/lib/errors';
 import { useHideListing, useListings, useSaveListing } from './queries';
-import { cents, Empty, Field, Form, Heading, LoadError, Loading, money, propertyPath, TextArea } from '@/shared/ui';
+import { cents, Empty, Field, Form, Heading, LoadError, Loading, money, Pagination, propertyPath, TextArea } from '@/shared/ui';
 
-export function Listings() {
-  const { profile: { id: ownerId } } = useAuthenticatedSession();
-  const { data: items, error, refetch } = useListings(ownerId);
+export function Listings({ page }: { page: number }) {
+  const { profile: { id: ownerId }, token } = useAuthenticatedSession();
+  const { data, error, refetch } = useListings(ownerId, token, page);
   return <>
     <Heading title="Мои объявления"><Link className="button" href="/listings/new">Добавить объект</Link></Heading>
-    {!items && error ? <LoadError error={errorMessage(error)} retry={refetch} /> : !items ? <Loading /> : items.length ? <div className="rows">
-      {items.map((property) => <ListingRow key={property.id} property={property} />)}
-    </div> : <Empty title="У вас пока нет объявлений" description="Добавьте объект, чтобы он появился в каталоге." />}
+    {!data && error ? <LoadError error={errorMessage(error)} retry={refetch} /> : !data ? <Loading /> : <>
+      {error && <p className="form-message" role="alert">{errorMessage(error)}</p>}
+      {data.items.length ? <div className="rows">
+        {data.items.map((property) => <ListingRow key={property.id} property={property} />)}
+      </div> : <Empty title={page ? 'На этой странице нет объявлений' : 'У вас пока нет объявлений'}
+        description={page ? 'Вернитесь на предыдущую страницу.' : 'Добавьте объект, чтобы он появился в каталоге.'} />}
+      <Pagination page={page} hasNext={page + 1 < data.totalPages} href={(index) => '/listings?page=' + index} />
+    </>}
   </>;
 }
 
